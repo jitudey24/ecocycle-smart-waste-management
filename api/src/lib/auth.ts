@@ -3,10 +3,8 @@ import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import type { Db } from "mongodb";
 import { env } from "../config/env.js";
 
-let authInstance: ReturnType<typeof betterAuth> | undefined;
-
-export function initializeAuth(database: Db) {
-  authInstance = betterAuth({
+function createAuth(database: Db) {
+  return betterAuth({
     database: mongodbAdapter(database, { transaction: false }),
     baseURL: env.BETTER_AUTH_URL,
     secret: env.BETTER_AUTH_SECRET,
@@ -19,6 +17,12 @@ export function initializeAuth(database: Db) {
       }
     }
   });
+}
+
+let authInstance: ReturnType<typeof createAuth> | undefined;
+
+export function initializeAuth(database: Db) {
+  authInstance = createAuth(database);
 }
 
 export function getAuth() {
