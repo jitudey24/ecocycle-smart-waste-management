@@ -9,6 +9,7 @@ import categories from "./routes/category.routes.js";
 import requests from "./routes/request.routes.js";
 import admin from "./routes/admin.routes.js";
 import operator from "./routes/operator.routes.js";
+import serviceAreas from "./routes/service-area.routes.js";
 
 export function createApp() {
   const app = express();
@@ -18,6 +19,7 @@ export function createApp() {
   app.use(express.json({ limit: "2mb" }));
   app.use("/api/v1/health", health);
   app.use("/api/v1/categories", categories);
+  app.use("/api/v1/service-areas", serviceAreas);
   app.use("/api/v1/requests", requests);
   app.use("/api/v1/admin", admin);
   app.use("/api/v1/operator", operator);
