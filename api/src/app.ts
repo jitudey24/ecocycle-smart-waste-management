@@ -7,6 +7,8 @@ import { env } from "./config/env.js";
 import health from "./routes/health.routes.js";
 import categories from "./routes/category.routes.js";
 import requests from "./routes/request.routes.js";
+import admin from "./routes/admin.routes.js";
+import operator from "./routes/operator.routes.js";
 
 export function createApp() {
   const app = express();
@@ -17,6 +19,8 @@ export function createApp() {
   app.use("/api/v1/health", health);
   app.use("/api/v1/categories", categories);
   app.use("/api/v1/requests", requests);
+  app.use("/api/v1/admin", admin);
+  app.use("/api/v1/operator", operator);
   app.use((_req, res) => res.status(404).json({ success: false, message: "Route not found" }));
   app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     console.error(error);
