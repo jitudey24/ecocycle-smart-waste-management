@@ -1,49 +1,17 @@
 "use client";
-
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import DashboardNavbar from "@/components/DashboardNavbar";
 import { authClient } from "@/lib/auth-client";
 
-export default function DashboardPage() {
-  const router = useRouter();
-  const { data: session, isPending } = authClient.useSession();
-
-  useEffect(() => {
-    if (!isPending && !session?.user) {
-      router.replace("/sign-in");
-    }
-  }, [isPending, session, router]);
-
-  if (isPending || !session?.user) {
-    return (
-      <main className="flex min-h-screen items-center justify-center">
-        <p className="text-slate-600">Loading your EcoCycle account...</p>
-      </main>
-    );
-  }
-
-  return (
-    <main className="mx-auto min-h-screen max-w-4xl px-6 py-12">
-      <Link href="/" className="font-bold text-green-700">← EcoCycle home</Link>
-      <section className="mt-12 rounded-3xl border border-green-100 bg-white p-8 shadow-sm">
-        <p className="text-sm font-bold uppercase tracking-widest text-green-700">Customer dashboard</p>
-        <h1 className="mt-3 text-3xl font-black">Welcome, {session.user.name}!</h1>
-        <p className="mt-3 text-slate-600">Your EcoCycle account has been created successfully.</p>
-        <div className="mt-8 rounded-2xl bg-green-50 p-5">
-          <p className="text-sm text-slate-500">Registered email</p>
-          <p className="mt-1 font-semibold text-slate-900">{session.user.email}</p>
-        </div>
-        <button
-          onClick={async () => {
-            await authClient.signOut();
-            router.replace("/sign-in");
-          }}
-          className="mt-8 rounded-xl border border-slate-300 px-5 py-3 font-bold"
-        >
-          Sign out
-        </button>
-      </section>
-    </main>
-  );
+type RequestItem = { _id:string; requestNumber:string; status:string; estimatedFee:number; createdAt:string };
+export default function CustomerDashboard() {
+ const router=useRouter(); const {data:session,isPending}=authClient.useSession();
+ const [requests,setRequests]=useState<RequestItem[]>([]); const [loading,setLoading]=useState(true); const [error,setError]=useState("");
+ useEffect(()=>{if(isPending)return;if(!session?.user){router.replace("/sign-in");return;}const role=String((session.user as typeof session.user&{role?:string}).role??"CUSTOMER").toUpperCase();if(role==="ADMIN"){router.replace("/admin/dashboard");return;}if(role==="OPERATOR"){router.replace("/operator/dashboard");return;}fetch(`${process.env.NEXT_PUBLIC_API_URL??"http://localhost:5000/api/v1"}/requests`,{credentials:"include"}).then(async r=>{const b=await r.json();if(!r.ok)throw new Error(b.message??"Could not load requests");return b;}).then(b=>setRequests(b.data??[])).catch(e=>setError(e instanceof Error?e.message:"Could not load requests")).finally(()=>setLoading(false));},[isPending,session,router]);
+ if(isPending||!session?.user)return <main className="p-10 text-center">Loading your dashboard...</main>;
+ const active=requests.filter(x=>!["COMPLETED","CANCELLED","REJECTED"].includes(x.status)).length;
+ return <><DashboardNavbar role="CUSTOMER"/><main className="mx-auto max-w-7xl px-5 py-10"><p className="text-sm font-bold uppercase tracking-widest text-green-700">Customer workspace</p><h1 className="mt-2 text-3xl font-black">Welcome back, {session.user.name}</h1><p className="mt-2 text-slate-600">Manage your waste collection requests and track their progress.</p><div className="mt-8 grid gap-4 sm:grid-cols-3"><Metric label="Total requests" value={requests.length}/><Metric label="Active requests" value={active}/><Metric label="Completed requests" value={requests.filter(x=>x.status==="COMPLETED").length}/></div><div className="mt-8 flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-extrabold">Recent requests</h2><Link href="/dashboard/requests/new" className="rounded-xl bg-green-700 px-5 py-3 text-sm font-bold text-white">+ New collection request</Link></div>{error&&<p className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</p>}{loading?<p className="mt-6 text-slate-500">Loading requests...</p>:requests.length===0?<div className="mt-5 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-slate-600">You have not submitted a collection request yet.</div>:<div className="mt-5 overflow-x-auto rounded-2xl border border-slate-200 bg-white"><table className="w-full text-left text-sm"><thead className="bg-slate-50 text-slate-600"><tr><th className="p-4">Request</th><th className="p-4">Status</th><th className="p-4">Estimated fee</th><th className="p-4">Created</th></tr></thead><tbody>{requests.map(x=><tr key={x._id} className="border-t border-slate-100"><td className="p-4 font-semibold">{x.requestNumber}</td><td className="p-4">{x.status.replaceAll("_"," ")}</td><td className="p-4">৳{x.estimatedFee}</td><td className="p-4">{new Date(x.createdAt).toLocaleDateString()}</td></tr>)}</tbody></table></div>}</main></>;
 }
+function Metric({label,value}:{label:string;value:number}){return <div className="rounded-2xl border border-slate-200 bg-white p-6"><p className="text-sm text-slate-500">{label}</p><p className="mt-2 text-3xl font-black">{value}</p></div>;}
