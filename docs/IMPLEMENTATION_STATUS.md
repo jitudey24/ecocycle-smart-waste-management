@@ -1,25 +1,29 @@
 # Implementation status
 
-## Foundation added
-- Monorepo with `api/` and `web/`
-- Express + TypeScript API and MongoDB connection
-- Better Auth email/password configuration with customer-only public role default
-- Role authorization middleware
-- Waste category model and public active-category endpoint
-- Customer request create/list/detail/cancel endpoints
-- Server-side price snapshots and estimated fee calculation
-- Responsive public landing page and services page
+## Implemented foundation
+- npm workspace monorepo with `api/` and `web/`
+- Express 5 + TypeScript API, MongoDB connection and Better Auth email/password setup
+- Role authorization middleware for CUSTOMER, OPERATOR and ADMIN
+- Public active waste-category and service-area endpoints
+- Customer collection request create/list/detail/cancel endpoints
+- Server-side category price snapshots and estimated fee calculation
+- Admin request review, operator assignment, service-area/category management and overview aggregation endpoints
+- Operator assigned-request listing, scheduling and collection recording endpoints
+- Server validation that recyclable + non-recyclable weights equal actual collected weight
+- Server-side final fee calculation from stored category prices
+- Frontend landing, services, categories, sign-in and sign-up pages
+- Root scripts for running API and web workspaces together
 
-## Remaining assignment work
-- Sign-up/sign-in UI and Better Auth client integration
-- Service areas and recycling center models/admin CRUD
-- Operator creation, assignment and operator workflow
-- Admin dashboard and reporting aggregations
-- Customer/operator dashboards, notifications and profile
-- Actual weight and recyclable/non-recyclable weight validation
-- Stripe integration and verified idempotent webhook
-- Gemini chatbot and Cloudinary upload flow
-- Full search, filtering, sorting and pagination
-- Automated tests, accessibility review, production build and deployment
+## Still required before assignment completion
+- Admin-created operator account provisioning and operator-role validation during assignment
+- Customer, operator and admin dashboard interfaces
+- Customer collection request form, request tracking and profile pages
+- Notifications and recycling-centre management
+- Stripe checkout, server-side payment verification and idempotent webhook
+- Gemini chatbot and Cloudinary image upload
+- Better Auth JWT integration if required by the final assignment specification
+- Full search, filtering and sorting across dashboards
+- Automated tests, local API + frontend build verification, accessibility review and deployment
 
-This is not yet a completed assignment. Add secrets locally, finish the remaining workflows, and test all roles end-to-end before submission.
+## Verification
+The frontend has been started successfully in the user's local environment. The API and complete monorepo build have not yet been verified. Run `npm install`, then `npm run typecheck` and `npm run build` from the repository root before treating this implementation as stable.
