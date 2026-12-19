@@ -104,7 +104,7 @@ router.patch("/service-areas/:id", async (req, res, next) => {
 
 router.post("/categories", async (req, res, next) => {
   try {
-    const body = z.object({ name: z.string().trim().min(2), description: z.string().max(500).optional(), pricePerKg: z.number().nonnegative(), isActive: z.boolean().optional() }).safeParse(req.body);
+    const body = z.object({ name: z.string().trim().min(2), description: z.string().min(2).max(500), pricePerKg: z.number().nonnegative(), isActive: z.boolean().optional() }).safeParse(req.body);
     if (!body.success) { res.status(400).json({ success: false, message: "Invalid category", errors: body.error.flatten() }); return; }
     const data = await WasteCategory.create(body.data);
     res.status(201).json({ success: true, data });
