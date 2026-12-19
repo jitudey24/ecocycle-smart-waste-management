@@ -1,0 +1,2 @@
+const API_URL=process.env.NEXT_PUBLIC_API_URL??"http://localhost:5000/api/v1";
+export async function apiRequest<T>(path:string,init?:RequestInit):Promise<T>{const response=await fetch(`${API_URL}${path}`,{...init,credentials:"include",headers:{"Content-Type":"application/json",...init?.headers}});const payload=await response.json();if(!response.ok)throw new Error(payload.message??"Request failed");return payload as T;}
