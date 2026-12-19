@@ -12,7 +12,7 @@ export function createApp() {
   const app = express();
   app.use(helmet());
   app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
-  app.all("/api/auth/*", toNodeHandler(getAuth()));
+  app.all("/api/auth/*splat", toNodeHandler(getAuth()));
   app.use(express.json({ limit: "2mb" }));
   app.use("/api/v1/health", health);
   app.use("/api/v1/categories", categories);
