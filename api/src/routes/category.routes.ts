@@ -1,0 +1,4 @@
+import {Router} from "express";import {WasteCategory} from "../models/WasteCategory.js";import {authenticate,allowRoles} from "../middleware/authenticate.js";const router=Router();
+router.get("/",async(_req,res,next)=>{try{const data=await WasteCategory.find({isActive:true}).sort({name:1}).lean();res.json({success:true,data});}catch(e){next(e);}});
+router.post("/",authenticate,allowRoles("ADMIN"),async(req,res,next)=>{try{const{name,description,pricePerKg,imageUrl}=req.body;if(!name||!description||!Number.isFinite(Number(pricePerKg))||Number(pricePerKg)<0){res.status(400).json({success:false,message:"Valid name, description and pricePerKg are required"});return;}const data=await WasteCategory.create({name,description,pricePerKg:Number(pricePerKg),imageUrl});res.status(201).json({success:true,data});}catch(e){next(e);}});
+export default router;
